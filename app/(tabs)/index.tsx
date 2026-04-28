@@ -1,56 +1,80 @@
-import { Image, StyleSheet, View, Button, Alert, TextInput, SafeAreaView, Text } from 'react-native';
-import {Link, useLocalSearchParams} from 'expo-router';
+import { StyleSheet, View, Button, TextInput, SafeAreaView, Text } from 'react-native';
 import { useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-// Import the functions you need from the SDKs you need
+import { auth } from '../../firebaseConfig';
+import {
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut,
+  deleteUser,
+} from 'firebase/auth';
 
 
 export default function HomeScreen() {
-  
-const [loginout, setloginout] = useState('Login');
-const [created, setCreate] = useState('create');
-const [pword, setPword] = useState('password');
-const [email, setEmail] = useState('email@mail.com');
 
-let n = 0;
+  const [loginout, setloginout] = useState('Login');
+  const [created, setCreate] = useState('create');
+  const [pword, setPword] = useState('password');
+  const [email, setEmail] = useState('email@mail.com');
 
-async function debug(tag: String, str: String) {
-  console.log(tag + "No. " + n.toString(), str);
-  n++;
-  
-}
+  let n = 0;
 
-function loginA() {
-  setEmail(email);
-  setPword(pword);
-    debug("loginA", "login: " + email + " password: " + pword + "success");   
-}
+  function debug(tag: string, str: string) {
+    console.log(tag + "No. " + n.toString(), str);
+    n++;
+  }
 
+  async function loginA() {
+    try {
+      await signInWithEmailAndPassword(auth, email, pword);
+      setloginout('Logged In');
+      debug("loginA", "login: " + email + " success");
+    } catch (e: any) {
+      debug("loginA", "login error: " + e.message);
+    }
+  }
 
-function createA() {
-  setEmail(email);
-  setPword(pword);
-  setCreate('created');
-    debug("createA", "created: "  + email + " password: " + pword);      
-}
+  async function createA() {
+    try {
+      await createUserWithEmailAndPassword(auth, email, pword);
+      setCreate('created');
+      debug("createA", "created: " + email);
+    } catch (e: any) {
+      debug("createA", "create error: " + e.message);
+    }
+  }
 
-function logoutA() {
-  setEmail(email);
-  setPword(pword);
-  debug("createA", "created: "  + email + " password: " + pword);      
-}
-function deleteA() {
-  setEmail(email);
-  setPword(pword);
-  debug("deleteA", "Delete: "  + email + " password: " + pword);      
+  async function logoutA() {
+    try {
+      await signOut(auth);
+      setloginout('Login');
+      debug("logoutA", "logged out: " + email);
+    } catch (e: any) {
+      debug("logoutA", "logout error: " + e.message);
+    }
+  }
 
-}
+  async function deleteA() {
+    try {
+      const user = auth.currentUser;
+      if (user) {
+        await deleteUser(user);
+        setloginout('Login');
+        setCreate('create');
+        debug("deleteA", "deleted: " + email);
+      } else {
+        debug("deleteA", "no user logged in");
+      }
+    } catch (e: any) {
+      debug("deleteA", "delete error: " + e.message);
+    }
+  }
 
   return (
     <SafeAreaProvider>
-    <SafeAreaView style = {styles.header}>
-          <View style = {styles.colContainer}>
-          <View style = {styles.rowContainer}>
+      <SafeAreaView style={styles.header}>
+        <View style={styles.colContainer}>
+          <View style={styles.rowContainer}>
             <Text>
               {loginout}
             </Text>
@@ -58,37 +82,37 @@ function deleteA() {
               {created}
             </Text>
           </View>
-          <View style = {styles.rowContainer}>
-            <TextInput style = {styles.sUser}
-            onChangeText = {setEmail}
-            value={email} />
-            <TextInput style = {styles.sUser}
-            secureTextEntry={true}
-            onChangeText = {setPword}
-            value={pword}/>
+          <View style={styles.rowContainer}>
+            <TextInput style={styles.sUser}
+              onChangeText={setEmail}
+              value={email} />
+            <TextInput style={styles.sUser}
+              secureTextEntry={true}
+              onChangeText={setPword}
+              value={pword} />
           </View>
 
-          <View style = {styles.rowContainer}>
+          <View style={styles.rowContainer}>
             <Button
-              title = "login"
-              onPress={()=>loginA()} >
-             </Button>
-             <Button
-              title = "Create"
-              onPress={()=>createA()} >
-             </Button>
-             <Button
-              title = "Logout"
-              onPress={()=>logoutA()} >
-             </Button>
-             <Button
-              title = "Delete"
-              onPress={()=>deleteA()} >
-             </Button>
+              title="login"
+              onPress={() => loginA()} >
+            </Button>
+            <Button
+              title="Create"
+              onPress={() => createA()} >
+            </Button>
+            <Button
+              title="Logout"
+              onPress={() => logoutA()} >
+            </Button>
+            <Button
+              title="Delete"
+              onPress={() => deleteA()} >
+            </Button>
           </View>
-       </View>
-       </SafeAreaView>
-       </SafeAreaProvider>
+        </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
@@ -107,5 +131,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 30,
   },
- sUser: {},
+  sUser: {},
 });
